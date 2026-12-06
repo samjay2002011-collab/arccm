@@ -1289,6 +1289,7 @@ def api_account_auto(request: Request, body: dict = None):
             new_limit=_subscriber_limit(owner) if owner else None))
     except ValueError as e:
         raise HTTPException(400, str(e))
+    print(f"[token-refresh] ts={int(time.time())} account={rec.get('name')} created={created} exp={int(rec.get('token_exp') or 0)} note={note}", flush=True)
     pulled = None
     with _lock:
         conn = store.db()
@@ -1352,7 +1353,7 @@ def api_agent_manifest(request: Request):
             "read": status, "detail": detail}
 
 
-CMSYNC_VERSION = "2.3.0"
+CMSYNC_VERSION = "2.4.0"
 
 
 def _get_setup_exe_path() -> str:

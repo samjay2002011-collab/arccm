@@ -50,7 +50,7 @@ except Exception:
 SHOW_EVENT_NAME = "Local\\CMSync.ShowWindowEvent"
 APP_NAME = "CMSync"
 APP_DISPLAY_NAME = "CMSync Client"
-APP_VERSION = "2.3.0"
+APP_VERSION = "2.4.0"
 CONFIG_DIR = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), APP_NAME)
 CONFIG_FILE = os.path.join(CONFIG_DIR, "config.json")
 STATE_FILE = os.path.join(CONFIG_DIR, "state.json")
@@ -58,7 +58,7 @@ LOG_FILE = os.path.join(CONFIG_DIR, "agent.log")
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 DEFAULT_PROJECT = r"C:\Users\Administrator\Desktop\tt_8004"
 DEFAULT_PORT = 8004
-RESCAN_SECONDS = 300
+RESCAN_SECONDS = 180
 PULL_SECONDS = 120
 LAUNCHER_SCAN_SECONDS = 60
 BOOT_GAP = 15
@@ -540,7 +540,12 @@ def scan_gap(cfg, state, launcher):
     if state.get("boot_poll"):
         return float(cfg.get("boot_gap") or BOOT_GAP)
     if not launcher:
-        return float(cfg.get("rescan_seconds") or RESCAN_SECONDS)
+        base = float(cfg.get("rescan_seconds") or RESCAN_SECONDS)
+        exp = float(state.get("exp") or 0)
+        if exp > time.time():
+            until_pre_expiry = (exp - 90.0) - time.time()
+            return max(60.0, min(base, until_pre_expiry))
+        return base
     return float(cfg.get("launcher_scan_seconds") or LAUNCHER_SCAN_SECONDS)
 
 

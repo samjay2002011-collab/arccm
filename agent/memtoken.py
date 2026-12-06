@@ -32,7 +32,7 @@ PAGE_GUARD = 0x100
 READABLE = {0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80}
 CHUNK = 1 << 20
 OVERLAP = 4096
-MAX_BYTES = 3 << 30
+MAX_BYTES = 16 << 30
 MAX_SECONDS = 120.0
 
 
@@ -218,30 +218,35 @@ def scan(pid, stop_after=None, partial=None, max_bytes=None, max_seconds=None):
                         if info:
                             found.append(info)
                             if stop_after and len(found) >= stop_after:
-                                return sorted(found, key=lambda t: -t["iat"])
+                                return sorted(found, key=lambda t: (-t["exp"], -t["iat"]))
                         elif partial is not None and truncated(text):
                             partial.append(text)
                 tail = window[-OVERLAP:]
                 pos += got
                 read_bytes += got
                 if read_bytes > budget or time.time() > deadline:
-                    return sorted(found, key=lambda t: -t["iat"])
+                    return sorted(found, key=lambda t: (-t["exp"], -t["iat"]))
     finally:
         KERNEL32.CloseHandle(handle)
-    return sorted(found, key=lambda t: -t["iat"])
+    return sorted(found, key=lambda t: (-t["exp"], -t["iat"]))
 
 
 def best():
-    """Best Pioneer token currently in game memory (or None)."""
-    for pid in find_pids():
+    """Best Pioneer token currently in game memory across all processes (highest exp), or None."""
+    launcher, engine = split_pids()
+    all_tokens = []
+    for pid in (engine + launcher):
         try:
             tokens = scan(pid)
+            if tokens:
+                all_tokens.extend(tokens)
         except OSError as exc:
             print("[memtoken] pid %s: %s" % (pid, exc), file=sys.stderr)
             continue
-        if tokens:
-            return tokens[0]
-    return None
+    if not all_tokens:
+        return None
+    all_tokens.sort(key=lambda t: (-t["exp"], -t["iat"]))
+    return all_tokens[0]
 
 
 def mask(value, keep=6):

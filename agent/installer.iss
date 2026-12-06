@@ -1,6 +1,6 @@
 ; Script generated for CMSync Windows Installer — Clean Upgrade Engine
 #define MyAppName "CMSync Client"
-#define MyAppVersion "2.3.0"
+#define MyAppVersion "2.4.0"
 #define MyAppPublisher "CMSync Team"
 #define MyAppURL "https://arccm.fastapicloud.dev"
 #define MyAppExeName "CMSync.exe"
